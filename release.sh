@@ -14,7 +14,8 @@ VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT
 ZIP="$DIST/BetterSpaces-$VERSION.zip"
 
 TIMESTAMP=1 "$ROOT/build.sh"
-if ! codesign -dvv "$APP" 2>&1 | grep -q "Authority=Developer ID Application"; then
+SIGNATURE="$(codesign -dvv "$APP" 2>&1)"
+if [[ "$SIGNATURE" != *"Authority=Developer ID Application"* ]]; then
     echo "A release needs a Developer ID Application certificate in the keychain." >&2
     exit 1
 fi
