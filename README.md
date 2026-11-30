@@ -2,15 +2,9 @@
 
 # BetterSpaces
 
-A menu bar app that removes the pause after swiping between Spaces on a 120Hz Mac.
-
-On ProMotion displays, macOS keeps input blocked for roughly half a second after the Space
-slide looks finished: the desktop has landed, but clicks and typing don't register yet.
-BetterSpaces takes over the slide the moment your fingers lift, carries it to exactly 100%,
-and ends the gesture there. macOS has nothing left to animate, so the new Space takes input
-about 20ms after it lands.
-
-While your fingers are down, the desktop follows them exactly as it does without the app.
+A small menu bar app for ProMotion Macs that:
+1. Gets rid of that annoying half second where you can't do anything after swiping to switch spaces.
+2. Allows you to adjust the speed of the space-switching animation.
 
 ## Install
 
