@@ -11,7 +11,9 @@ A small menu bar app for ProMotion Macs that:
 1. Download `BetterSpaces-x.y.zip` from [Releases](../../releases) and unzip it.
 2. Move `BetterSpaces.app` to Applications and open it.
 3. Grant it **Accessibility** when asked (System Settings → Privacy & Security →
-   Accessibility). The menu bar icon changes from `⇄!` to `⇄` once it is active.
+   Accessibility). The menu bar icon shows a `!` beside it until the permission is granted.
+
+It lives in the menu bar and has no window.
 
 Releases are signed and notarized by Apple.
 
@@ -20,8 +22,13 @@ ProMotion display. Earlier macOS versions are untested.
 
 ## Menu
 
-- **Enabled** — turn it off to get macOS's own switching back (icon shows `⇄·`).
+The menu bar icon is three desktops in a row. The middle one is solid while BetterSpaces is
+active and an outline while it is paused.
+
+- **Enabled** — turn it off to get macOS's own switching back.
 - **Launch at Login**
+- **Show Menu Bar Icon** — untick to hide the icon; BetterSpaces keeps running. To get the
+  icon back, open BetterSpaces again from Applications.
 - **Glide Speed** — how long the slide takes after you lift: 0.22s, 0.30s, 0.38s or 0.50s.
 - **Debug Logging** — writes swipe events to `~/Library/Logs/BetterSpaces/events.log`.
 

@@ -1114,7 +1114,7 @@ bool sg_init(const char *log_path) {
                                     NULL,
                                     CFNotificationSuspensionBehaviorDeliverImmediately);
 
-    sg_log("INIT OK (BetterSpaces 1.0)");
+    sg_log("INIT OK (BetterSpaces)");
     return true;
 }
 
@@ -1189,7 +1189,7 @@ void sg_set_logging_enabled(bool enabled) {
         logFile = fopen(savedLogPath, "w");
         logStartNs = now_ns();
         if (logFile) {
-            fprintf(logFile, "[%9.1fms] LOGGING ENABLED (BetterSpaces 1.0, springDur=%.0fms)\n",
+            fprintf(logFile, "[%9.1fms] LOGGING ENABLED (BetterSpaces, springDur=%.0fms)\n",
                     0.0, configuredSpringDuration * 1000.0);
             fflush(logFile);
         }

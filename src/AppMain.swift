@@ -8,12 +8,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusMenuItem: NSMenuItem!
     private var enableItem: NSMenuItem!
     private var loginItem: NSMenuItem!
+    private var showIconItem: NSMenuItem!
     private var loggingItem: NSMenuItem!
     private var speedItems: [Int: NSMenuItem] = [:]
     private var spaceObserver: Any?
     private var retryTimer: Timer?
 
     private let durationKey = "glideDurationMs"
+    private let hideIconKey = "hideMenuBarIcon"
     private let defaultDurationMs = 380
 
     // ~/Library/Logs/BetterSpaces/events.log, written only while Debug Logging is on
@@ -32,6 +34,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         observeSpaceChanges()
         requestAccessibilityIfNeeded()
         tryStartEngine()
+    }
+
+    // Opening the app while it is already running brings a hidden menu bar icon back
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        UserDefaults.standard.set(false, forKey: hideIconKey)
+        updateStatusDisplay()
+        return false
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -95,6 +104,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(enableItem)
         loginItem = item("Launch at Login", #selector(toggleLaunchAtLogin))
         menu.addItem(loginItem)
+        showIconItem = item("Show Menu Bar Icon", #selector(hideMenuBarIcon))
+        showIconItem.state = .on
+        menu.addItem(showIconItem)
         menu.addItem(.separator())
 
         let speedHeader = NSMenuItem(title: "Glide Speed", action: nil, keyEquivalent: "")
@@ -134,19 +146,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return menuItem
     }
 
-    // "⇄!" waiting for permission, "⇄" active, "⇄·" paused
+    // Menu bar icon: the app icon's three desktops as a template image, so macOS tints it
+    // like every other menu bar icon. Filled centre = active, outlined centre = paused,
+    // and a "!" beside it while waiting for the Accessibility permission.
+    private func menuBarImage(filled: Bool) -> NSImage {
+        let image = NSImage(size: NSSize(width: 22, height: 16), flipped: false) { _ in
+            let y: CGFloat = 3.5, height: CGFloat = 9
+            // Neighbouring desktops, cut off by the edges of the image
+            NSColor.black.withAlphaComponent(0.45).setFill()
+            for x in [CGFloat(-3), 19] {
+                NSBezierPath(roundedRect: NSRect(x: x, y: y, width: 6, height: height),
+                             xRadius: 2, yRadius: 2).fill()
+            }
+            let centre = NSRect(x: 5, y: y, width: 12, height: height)
+            if filled {
+                NSColor.black.setFill()
+                NSBezierPath(roundedRect: centre, xRadius: 2, yRadius: 2).fill()
+            } else {
+                NSColor.black.setStroke()
+                let outline = NSBezierPath(roundedRect: centre.insetBy(dx: 0.625, dy: 0.625),
+                                           xRadius: 1.5, yRadius: 1.5)
+                outline.lineWidth = 1.25
+                outline.stroke()
+            }
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+
     private func updateStatusIcon(active: Bool) {
         guard let button = statusItem?.button else { return }
-        if !active {
-            button.title = "⇄!"
-        } else {
-            button.title = sg_get_enabled() ? "⇄" : "⇄·"
-        }
+        button.image = menuBarImage(filled: !active || sg_get_enabled())
+        button.title = active ? "" : "!"
+        button.imagePosition = active ? .imageOnly : .imageLeading
+        button.toolTip = !active ? "BetterSpaces: waiting for Accessibility permission"
+            : (sg_get_enabled() ? "BetterSpaces" : "BetterSpaces: paused")
     }
 
     private func updateStatusDisplay() {
         let running = sg_is_running()
         updateStatusIcon(active: running)
+        // A hidden icon still appears while the app can't work, so the "!" is never missed
+        statusItem.isVisible = !running || !UserDefaults.standard.bool(forKey: hideIconKey)
         statusMenuItem.title = running
             ? (sg_get_enabled() ? "Active" : "Paused (macOS default switching)")
             : "Waiting for Accessibility permission…"
@@ -183,6 +225,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             alert.runModal()
         }
         updateMenuCheckmarks()
+    }
+
+    @objc private func hideMenuBarIcon() {
+        let alert = NSAlert()
+        alert.messageText = "Hide the menu bar icon?"
+        alert.informativeText = "BetterSpaces keeps running. To show the icon again, open BetterSpaces from Applications."
+        alert.addButton(withTitle: "Hide")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        UserDefaults.standard.set(true, forKey: hideIconKey)
+        updateStatusDisplay()
     }
 
     @objc private func toggleLogging() {
